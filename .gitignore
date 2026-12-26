@@ -1,0 +1,19 @@
+# 個人帳務資料（資料庫、自動備份、匯出檔、執行紀錄），不可上傳
+data/
+*.db
+*.db-*
+*.xlsx
+*.csv
+*.zip
+*.log
+# Python 快取
+__pycache__/
+*.pyc
+# 編輯器與工具設定
+.claude/
+.vscode/
+.idea/
+# 憑證與環境變數
+.env
+*.pem
+*.key

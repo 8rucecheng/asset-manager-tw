@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ledger-tool": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["app/mcp_server.py"]
+    }
+  }
+}
