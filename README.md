@@ -8,6 +8,16 @@
 - **設定**：帳戶、類別、標籤、投資標的，匯出備份與匯入，以及可以復原的異動紀錄。
 - **MCP**：讓 AI（例如 Claude Code）協助查詢與匯入資料。
 
+## 畫面
+
+![資產儀表板：每月收支、各銀行帳戶累積餘額與投資損益的折線圖](docs/screenshots/dashboard.png)
+
+| 金流紀錄 | 投資管理（持倉明細） | 異動紀錄 |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/bank.png" alt="各銀行帳戶餘額、收支與標籤統計、查詢條件與明細列表" width="380"> | <img src="docs/screenshots/invest.png" alt="累積損益，以及每個持倉的數量、單位成本與總成本" width="380"> | <img src="docs/screenshots/changes.png" alt="每次新增、修改、刪除的紀錄，都可以復原" width="380"> |
+
+截圖裡的帳戶、投資標的與金額都是虛構的示範資料。
+
 ## 開始使用（Windows）
 
 1. 安裝 [Python 3](https://www.python.org/downloads/)（建議 3.10 以上），安裝時勾選「Add python.exe to PATH」。不需要另外安裝任何套件。
