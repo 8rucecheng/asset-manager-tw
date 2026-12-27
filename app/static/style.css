@@ -829,9 +829,21 @@ option.add-option { color: var(--accent-ink); font-weight: 600; }
 /* =========================================================== 標籤（統計明細） */
 /* 查詢條件第二列有四個欄位：縮窄一點，維持在同一列 */
 @media (min-width: 601px) {
-  #bank-filter .r2 > .field, #invest-filter .r2 > .field { flex-basis: 136px; }
-  #bank-filter .r2 > .q-field, #invest-filter .r2 > .q-field { flex-basis: 170px; }
+  #bank-filter .r2 > .field { flex-basis: 136px; }
+  #invest-filter .r2 > .field { flex-basis: 112px; }
+  #bank-filter .r2 > .q-field { flex-basis: 170px; }
+  #invest-filter .r2 > .q-field { flex-basis: 140px; }
 }
+/* 投資管理：第一列範圍＋期間，第二列類型＋三個下拉＋明細內容，桌面寬度都維持兩列。
+   第二列比第一列長，所以區塊較窄時「清除條件」放在第一列右側，把第二列的寬度全部留給欄位 */
+#invest-filter .r2 > .kind-field { flex: none; max-width: 100%; }
+#invest-kind button { padding: 0 9px; }
+@container bank-filter (min-width: 601px) and (max-width: 979px) {
+  #invest-filter .filter-grid { grid-template-areas: "r1 reset" "r2 r2"; }
+  #invest-filter .reset-btn { align-self: end; flex-direction: row; gap: 6px; height: 36px; min-width: 0; padding: 0 16px; font-size: 14px; }
+  #invest-filter .reset-btn svg { width: 16px; height: 16px; }
+}
+@media (max-width: 600px) { #invest-filter .r2 > .kind-field { flex: 1 1 100%; } }
 /* 列表的明細內容後面 */
 .rec-tag {
   display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; vertical-align: 1px;

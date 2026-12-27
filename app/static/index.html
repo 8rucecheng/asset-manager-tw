@@ -130,7 +130,7 @@
       <div class="sticky-tools" id="invest-sticky">
       <div class="bank-tools">
       <form class="filter-bar" id="invest-filter" autocomplete="off">
-      <!-- 第一列：範圍（全部紀錄／持倉明細）、類型、期間；第二列：投資增減類別、投資帳戶、投資標的、明細內容；
+      <!-- 第一列：範圍（全部紀錄／持倉明細）、期間；第二列：類型、投資增減類別、投資帳戶、投資標的、明細內容；
            版面與「清除條件」同金流紀錄（清掉全部查詢條件，含範圍、類型）。
            持倉明細：改列一列一個持倉的彙總表（下面的 #invest-holding-table；js/calc.js 的 holdingPositions） -->
       <div class="filter-grid">
@@ -142,10 +142,6 @@
               <button type="button" data-holding="1" aria-pressed="false"
                 title="一列一個持倉：目前還有持有的投資標的，依投資帳戶、投資類別分開">持倉明細</button>
             </div>
-          </div>
-          <div class="field">
-            <span id="invest-kind-label">類型</span>
-            <div class="seg" id="invest-kind" role="group" aria-labelledby="invest-kind-label"></div>
           </div>
           <div class="filter-dates">
             <label class="field"><span>起日</span><input type="date" name="from"></label>
@@ -160,11 +156,15 @@
           </div>
         </div>
         <div class="filter-row r2">
+          <div class="field kind-field">
+            <span id="invest-kind-label">類型</span>
+            <div class="seg" id="invest-kind" role="group" aria-labelledby="invest-kind-label"></div>
+          </div>
           <!-- 投資增減類別、投資帳戶、投資標的：多選下拉（js/multiselect.js） -->
           <div class="field"><span id="invest-f-cat-label">投資增減類別</span><div id="invest-cat-ms"></div></div>
           <div class="field"><span id="invest-f-acc-label">投資帳戶</span><div id="invest-acc-ms"></div></div>
           <div class="field"><span id="invest-f-target-label">投資標的</span><div id="invest-target-ms"></div></div>
-          <label class="field q-field"><span>明細內容</span><input type="search" name="q" placeholder="輸入關鍵字、標的名稱或代號"></label>
+          <label class="field q-field"><span>明細內容</span><input type="search" name="q" placeholder="關鍵字、標的或代號"></label>
         </div>
         <button type="button" class="btn secondary reset-btn" data-action="reset" title="清除全部查詢條件">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 9.5a5.5 5.5 0 1 1 1.7 4M4.5 14.5v-4h4"/></svg>清除條件
