@@ -18,7 +18,7 @@ import {
 import { openInvestAccountForm, openInvestCategoryForm, openTargetForm, cashCategoryNames } from './settings.js';
 import { openBankRecordForm } from './bank.js';
 import { MultiSelect } from './multiselect.js';
-import { splitCard } from './cards.js';
+import { infoCard, infoSection } from './cards.js';
 import { toastDeleted } from './changes.js';
 
 const PAGE_SIZE = 50;
@@ -315,22 +315,19 @@ function renderInvestCards() {
       if (!it.pnl) return `${label}：${fmt(l.count)} 筆，合計 ${fmtSigned(l.sum, cur)}`;
       return `${label}：金流 ${fmtSigned(l.cash, cur)}（${fmt(l.count)} 筆）＋ 還持有的成本 ${fmt(l.cost, cur)} ＝ ${fmtSigned(l.sum, cur)}`;
     });
-    return splitCard({
-      compact: true,
+    return infoCard({
       label: it.label,
       dot: it.color,
-      lines: (cur) => ({
-        value: it.pnl ? pnlNode(it.lines[cur].sum, 'span', cur) : fmtSigned(it.lines[cur].sum, cur),
-        empty: !used(it.lines[cur]),
-      }),
+      amounts: CURRENCIES.filter((cur) => used(it.lines[cur])).map((cur) => [el('span', { class: 'unit', text: CURRENCY_INFO[cur].symbol }),
+        it.pnl ? pnlNode(it.lines[cur].sum, 'span', cur) : fmtSigned(it.lines[cur].sum, cur)]),
       title: [`${it.label}＝${it.desc}（${period}）`, ...tips,
         it.issues ? `有 ${fmt(it.issues)} 個持倉算不出成本（增加的紀錄沒有對應金流），沒有算進去` : null].filter(Boolean).join('\n'),
     });
   };
-  box.replaceChildren(...INVEST_CARD_ZONES.map((zone) =>
-    el('section', { class: 'cat-zone', style: { '--n': String(zone.items.length) }, 'aria-label': zone.label },
-      el('div', { class: 'panel-head' }, el('span', { class: 'panel-title', text: zone.label })),
-      el('div', { class: 'zone-cards' }, ...zone.items.map(card)))));
+  box.replaceChildren(infoSection({
+    title: '累積損益', note: period, tip: '從最早的紀錄累積到查詢條件的迄日（沒填＝到今天）；其他條件不影響',
+    groups: INVEST_CARD_ZONES.map((zone) => ({ label: zone.label, cards: zone.items.map(card) })),
+  }));
 }
 
 function renderInvestResults() {
@@ -408,7 +405,7 @@ function rowNode(r) {
   del.addEventListener('click', () => removeRecord(r));
   const tr = el('tr', {},
     el('td', { class: 'date', text: r.date }),
-    el('td', { text: r.account }),
+    el('td', { class: 'name', text: r.account }),
     el('td', {}, el('span', { class: 'tag', text: r.category })),
     targetCell(r),
     el('td', { class: 'wide' + (r.description ? '' : ' muted'), text: r.description || '—' }),
@@ -421,7 +418,7 @@ function rowNode(r) {
 }
 
 /** 投資標的（後面小字是代號） */
-const targetCell = (x) => el('td', {}, el('span', { class: 'target-name', text: x.target }),
+const targetCell = (x) => el('td', { class: 'name' }, el('span', { class: 'target-name', text: x.target }),
   x.target_code ? el('span', { class: 'target-code', text: x.target_code }) : null);
 
 // ---------------------------------------------------------------- 持倉明細表
@@ -444,7 +441,7 @@ function positionRow(p) {
   const unit = quantityUnit(p.target_kind);
   return el('tr', { title: `${p.target}：最後一次出清之後 ${fmt(p.records.length)} 筆紀錄` },
     el('td', { class: 'date', text: p.last_date }),
-    el('td', { text: p.account }),
+    el('td', { class: 'name', text: p.account }),
     el('td', {}, el('span', { class: 'tag', text: positionSideLabel(p.side) })),
     targetCell(p),
     el('td', { class: 'num' }, fmtQty(p.quantity), el('span', { class: 'qty-unit', text: unit })),

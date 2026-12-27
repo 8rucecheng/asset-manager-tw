@@ -61,7 +61,7 @@ api.ping().then((info) => {
 
 reload().catch((err) => showFatal(`資料載入失敗：${err.message}`));
 
-// 左側選單的「關閉」：停止本地伺服器（啟動後沒有命令視窗可以關，就靠這個）
+// 主選單最右邊的「關閉」：停止本地伺服器（啟動後沒有命令視窗可以關，就靠這個）
 $('#app-shutdown').addEventListener('click', async () => {
   const ok = await confirmDialog({
     title: '關閉資產管理工具',

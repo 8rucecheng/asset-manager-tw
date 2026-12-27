@@ -1,4 +1,4 @@
-// 依幣別拆成三列（台幣／美金／日圓）的資訊卡，以及金額前的小字幣別符號
+// 右側資訊欄的區塊與資訊卡片，以及金額前的小字幣別符號
 import { CURRENCIES, CURRENCY_INFO } from './calc.js';
 import { el, fmt, fmtSigned } from './util.js';
 
@@ -11,33 +11,38 @@ export function money(n, currency, { signed = false } = {}) {
 }
 
 /**
- * 三幣別資訊卡。
- * lines(currency) 回傳 { value: Node|string, note?: string, empty?: boolean }，
- * empty 的列會淡化顯示（該幣別沒有資料）。
- * 傳入 onClick 時整張卡是按鈕（可切換篩選）。
- * compact：精簡版，不顯示筆數欄與註腳，改放在滑鼠提示裡。
+ * 右側資訊欄的一張資訊卡片：一列，左邊名稱、右邊金額；筆數、組成等細節放在滑鼠提示（title）。
+ * amounts：每個元素一行（Node、字串或它們的陣列），通常一個幣別一行；空陣列顯示淡化的 0。
+ * 傳入 onClick 時整張卡是按鈕（切換查詢條件）。
  */
-export function splitCard({ label, dot, lines, foot, onClick, active = false, title, compact = false }) {
-  const tips = [];
+export function infoCard({ label, dot, badge, amounts, title, active = false, onClick }) {
   const body = [
-    el('div', { class: 'card-label' }, dot ? el('span', { class: 'dot', style: { background: dot } }) : null, label),
-    el('div', { class: 'cur-lines' }, ...CURRENCIES.map((cur) => {
-      const line = lines(cur);
-      const value = line.value instanceof Node ? line.value : document.createTextNode(String(line.value));
-      if (compact && line.note) tips.push(`${CURRENCY_INFO[cur].label} ${line.note}`);
-      return el('div', { class: 'cur-line' + (line.empty ? ' empty' : '') },
-        el('span', { class: 'cur', text: CURRENCY_INFO[cur].label }),
-        el('span', { class: 'val' }, value),
-        compact ? null : el('span', { class: 'note', text: line.note || '' }));
-    })),
-    foot && !compact ? el('div', { class: 'card-sub', text: foot }) : null,
+    el('span', { class: 'ic-name' }, dot ? el('span', { class: 'dot', style: { background: dot } }) : null,
+      el('span', { class: 'ic-label', text: label }), badge ? el('span', { class: 'mini-badge', text: badge }) : null),
+    el('span', { class: 'ic-amounts' }, ...(amounts.length ? amounts : ['0']).map((a) => el('span', { class: 'ic-amount' }, ...[a].flat()))),
   ];
-  const tooltip = [title, compact ? foot : null, tips.length ? tips.join('、') : null].filter(Boolean).join('\n');
-  const cls = 'card split' + (compact ? ' compact' : '');
-  if (!onClick) return el('div', { class: cls, title: tooltip || null }, ...body);
-  const card = el('button', { type: 'button', class: cls + (active ? ' active' : ''), 'aria-pressed': String(active), title: tooltip || null }, ...body);
+  const cls = 'info-card' + (active ? ' active' : '') + (amounts.length ? '' : ' empty');
+  if (!onClick) return el('div', { class: cls, title: title || null }, ...body);
+  const card = el('button', { type: 'button', class: cls, 'aria-pressed': String(active), title: title || null }, ...body);
   card.addEventListener('click', onClick);
   return card;
+}
+
+/** 只列有資料的幣別，一個幣別一行：NT$ +61,719 */
+export const amountLines = (sums, render = (s, cur) => money(s.sum, cur, { signed: true })) =>
+  CURRENCIES.filter((cur) => sums[cur].count > 0).map((cur) => render(sums[cur], cur));
+
+/**
+ * 右側資訊欄的一個區塊：標題＋右邊小字說明（算的範圍），裡面分組列卡片。
+ * groups：[{ label, total, cards }]，label、total（同一行靠右的合計）可以不給。日後要增加資訊，就多加一個區塊。
+ */
+export function infoSection({ title, note, tip, groups }) {
+  return el('section', { class: 'info-section', 'aria-label': title },
+    el('header', { class: 'info-head', title: tip || null }, el('h2', { text: title }), note ? el('span', { class: 'info-note', text: note }) : null),
+    ...groups.map(({ label, total, cards }) => el('div', { class: 'info-group' },
+      label ? el('div', { class: 'info-group-head' }, el('span', { text: label }),
+        total ? el('span', { class: 'info-total' }, '合計 ', el('strong', {}, ...total)) : null) : null,
+      el('div', { class: 'info-cards' }, ...cards))));
 }
 
 /** 結果摘要列中依幣別分開的金額：NT$ +61,719 · US$ +210.34（只列出有資料的幣別） */

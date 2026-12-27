@@ -180,6 +180,8 @@ export function wireDialog(dlg) {
  * 固定後加上 is-stuck（顯示陰影）；給 heightVar 時，把區塊高度寫進該 CSS 變數（讓表格欄位標題接在下面）。
  */
 export function pinOnScroll(block, heightVar) {
+  // 頂部主選單的高度（style.css 的 --topbar-h）：固定在它的下方
+  const TOPBAR = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h'), 10) || 0;
   if (heightVar) {
     const setHeight = () => document.documentElement.style.setProperty(heightVar, `${block.offsetHeight}px`);
     new ResizeObserver(setHeight).observe(block);
@@ -187,8 +189,8 @@ export function pinOnScroll(block, heightVar) {
   const sentinel = el('div', { class: 'sticky-sentinel', 'aria-hidden': 'true' });
   block.before(sentinel);
   new IntersectionObserver(([entry]) => {
-    block.classList.toggle('is-stuck', !entry.isIntersecting && entry.boundingClientRect.top < 0);
-  }).observe(sentinel);
+    block.classList.toggle('is-stuck', !entry.isIntersecting && entry.boundingClientRect.top < TOPBAR);
+  }, { rootMargin: `-${TOPBAR}px 0px 0px` }).observe(sentinel);
 }
 
 // ---------------------------------------------------------------- 下拉選單最後的「＋ 新增…」

@@ -1950,6 +1950,7 @@ class Handler(BaseHTTPRequestHandler):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 64  # 等候中的連線上限；預設 5 個，瀏覽器同時載入很多檔案時可能被拒絕而整頁空白
     # Windows 的 SO_REUSEADDR 會讓兩個程式綁同一個埠，所以在 Windows 關掉
     allow_reuse_address = os.name != "nt"
 
@@ -2050,7 +2051,7 @@ def main() -> None:
     print("資產管理工具已啟動")
     print(f"  網址：{url}")
     print(f"  資料檔：{DB_PATH}")
-    print("  在網頁左側按「關閉」即可停止" + ("。" if NO_CONSOLE else "；也可以直接關閉這個視窗。"))
+    print("  在網頁右上角按「關閉」即可停止" + ("。" if NO_CONSOLE else "；也可以直接關閉這個視窗。"))
     if not args.no_browser:
         threading.Timer(0.5, webbrowser.open, [url]).start()
     try:

@@ -16,7 +16,7 @@ import {
 import {
   openBankForm, openCategoryForm, openTagForm, currencyOptionsWithAdd, enableAddCurrency, bankOptionsWithAdd,
 } from './settings.js';
-import { money, splitCard, inlineByCurrency } from './cards.js';
+import { money, infoCard, infoSection, amountLines, inlineByCurrency } from './cards.js';
 import { toastDeleted } from './changes.js';
 import { MultiSelect } from './multiselect.js';
 
@@ -148,7 +148,7 @@ export function initBank() {
   form.addEventListener('submit', onSubmit);
 
   syncSettingsUI();
-  // 查詢區塊往下捲動時固定在上方；高度給列表欄位標題接在下面
+  // 查詢區塊往下捲動時固定在主選單下方；高度給列表欄位標題接在下面
   pinOnScroll($('#bank-sticky'), '--bank-sticky-h');
 }
 
@@ -230,44 +230,40 @@ function syncSettingsUI() {
   if (dlg.open) renderFormTags();
 }
 
-/** 固定卡片：依幣別分組，每組附合計 */
+/** 固定資訊卡片（右側資訊欄，不受查詢條件影響）：各銀行帳戶餘額依幣別分組，兩個以上的帳戶附合計；下面是借貸 */
 function renderBalances() {
   const box = $('#bank-balances');
   if (!store.loaded) return;
   const balances = bankBalances(store.banks, store.bankRecords);
   if (!balances.length) {
-    box.replaceChildren(el('div', { class: 'card-grid' },
-      el('div', { class: 'card empty', text: '還沒有任何銀行帳戶。按「新增紀錄」時可以直接新增，或到「設定」頁的「銀行帳戶種類管理」建立。' })));
+    box.replaceChildren(el('section', { class: 'info-section' },
+      el('p', { class: 'info-empty', text: '還沒有任何銀行帳戶。按「新增紀錄」時可以直接新增，或到「設定」頁的「銀行帳戶種類管理」建立。' })));
     return;
   }
   const groups = CURRENCIES.map((cur) => ({ cur, items: balances.filter((b) => b.currency === cur) })).filter((g) => g.items.length);
-  box.replaceChildren(...groups.map(({ cur, items }) => {
-    const total = round2(items.reduce((s, b) => s + b.balance, 0));
-    // 每個幣別一個分區面板：標題（幣別＋符號）、合計、該幣別的銀行卡片
-    return el('section', { class: 'balance-group', style: { '--n': String(items.length) }, 'aria-label': `${CURRENCY_INFO[cur].label}帳戶` },
-      el('div', { class: 'panel-head' },
-        el('span', { class: 'panel-title' }, CURRENCY_INFO[cur].label,
-          el('span', { class: 'cur-symbol', text: CURRENCY_INFO[cur].symbol })),
-        el('span', { class: 'panel-total' }, '合計 ', el('strong', {}, ...money(total, cur)))),
-      el('div', { class: 'card-grid' }, ...items.map(({ bank, balance, count, lastDate }) => {
+  box.replaceChildren(infoSection({
+    title: '帳戶餘額', note: '全部紀錄', tip: '各銀行帳戶全部紀錄的加總，不受查詢條件影響',
+    groups: groups.map(({ cur, items }) => ({
+      label: CURRENCY_INFO[cur].label,
+      total: items.length > 1 ? money(round2(items.reduce((s, b) => s + b.balance, 0)), cur) : null,
+      cards: items.map(({ bank, balance, count, lastDate }) => {
         const id = String(bank.id);
         const active = state.filter.bank.includes(id);
-        const card = el('button', {
-          type: 'button', class: 'card' + (active ? ' active' : ''), 'aria-pressed': String(active),
-          title: active ? '再按一次取消篩選' : `篩選「${bank.name}」的紀錄（可多選）`,
-        },
-        el('div', { class: 'card-label' }, bank.name,
-          bank.is_broker ? el('span', { class: 'mini-badge', text: '股票交割' }) : null),
-        el('div', { class: 'card-value' }, ...money(balance, cur)),
-        el('div', { class: 'card-sub' }, ...(count ? [`${fmt(count)} 筆`, el('br'), `最近 ${lastDate}`] : ['尚無紀錄'])));
-        card.addEventListener('click', () => {
-          // 加入／移除這家銀行；幣別條件沒包含它時，把它的幣別加進去
-          if (!active && !inCurrencies(cur)) state.filter.currency = normaliseCurrencies([...state.filter.currency, cur]);
-          state.filter.bank = active ? state.filter.bank.filter((x) => x !== id) : [...state.filter.bank, id];
-          applyFilterChange();
+        return infoCard({
+          label: bank.name,
+          badge: bank.is_broker ? '股票交割' : null,
+          amounts: [money(balance, cur)],
+          active,
+          title: `${active ? '再按一次取消篩選' : `篩選「${bank.name}」的紀錄（可多選）`}\n${count ? `${fmt(count)} 筆，最近 ${lastDate}` : '尚無紀錄'}`,
+          onClick: () => {
+            // 加入／移除這家銀行；幣別條件沒包含它時，把它的幣別加進去
+            if (!active && !inCurrencies(cur)) state.filter.currency = normaliseCurrencies([...state.filter.currency, cur]);
+            state.filter.bank = active ? state.filter.bank.filter((x) => x !== id) : [...state.filter.bank, id];
+            applyFilterChange();
+          },
         });
-        return card;
-      })));
+      }),
+    })),
   }), ...loanPanel());
 }
 
@@ -281,23 +277,24 @@ function loanPanel() {
   const cards = LOAN_ITEMS.map((it) => {
     const sums = sumByCurrency(store.bankRecords.filter((r) => it.cats.includes(r.category)));
     const active = it.cats.every((c) => sel.includes(c));
-    return splitCard({
+    return infoCard({
       label: it.label,
-      lines: (cur) => ({ value: fmtSigned(sums[cur].sum, cur), note: `${fmt(sums[cur].count)} 筆`, empty: sums[cur].count === 0 }),
-      foot: it.cats.join('＋'),
+      amounts: amountLines(sums),
       active,
-      title: active ? '再按一次取消篩選' : `篩選「${it.cats.join('、')}」的紀錄（可多選）`,
-      onClick: () => {
-        state.filter.category = active
-          ? sel.filter((c) => !it.cats.includes(c))
-          : CATEGORIES.filter((c) => sel.includes(c) || it.cats.includes(c));
-        applyFilterChange();
-      },
+      title: `${active ? '再按一次取消篩選' : `篩選「${it.cats.join('、')}」的紀錄（可多選）`}\n${it.cats.join('＋')}，${fmt(CURRENCIES.reduce((n, cur) => n + sums[cur].count, 0))} 筆`,
+      onClick: () => toggleCategories(it.cats, active),
     });
   });
-  return [el('section', { class: 'balance-group loan-group', style: { '--n': String(cards.length) }, 'aria-label': '借貸' },
-    el('div', { class: 'panel-head' }, el('span', { class: 'panel-title', text: '借貸' })),
-    el('div', { class: 'card-grid' }, ...cards))];
+  return [infoSection({ title: '借貸', note: '全部紀錄', tip: '不受查詢條件影響', groups: [{ cards }] })];
+}
+
+/** 點卡片：加入／移除這張卡的收支類別（一張卡可能包含好幾個類別） */
+function toggleCategories(cats, active) {
+  const sel = state.filter.category;
+  state.filter.category = active
+    ? sel.filter((c) => !cats.includes(c))
+    : CATEGORIES.filter((c) => sel.includes(c) || cats.includes(c));
+  applyFilterChange();
 }
 
 function syncFilterForm() {
@@ -343,37 +340,27 @@ function renderBankResults() {
     el('span', {}, '淨額 ', ...inlineByCurrency(sumByCurrency(filtered))),
     el('span', { text: period }));
 
-  // ---- 動態資訊卡片：分收入／支出／投資三區，精簡卡片，每張卡分台幣／美金／日圓三列
+  // ---- 動態資訊卡片（右側資訊欄）：分收入／支出／其他／投資區，只列有資料的幣別
   //      （於股市金額、於基金金額是整組類別的合計；筆數與組成放在滑鼠提示）
   const totals = cardTotals(filtered);
   const card = (it) => {
-    const sel = state.filter.category;
-    const active = it.cats.every((c) => sel.includes(c));
-    return splitCard({
-      compact: true,
+    const active = it.cats.every((c) => state.filter.category.includes(c));
+    const sums = totals[it.key];
+    const counts = CURRENCIES.filter((cur) => sums[cur].count).map((cur) => `${CURRENCY_INFO[cur].label} ${fmt(sums[cur].count)} 筆`);
+    return infoCard({
       label: it.label,
       dot: it.color,
-      lines: (cur) => ({
-        value: fmtSigned(totals[it.key][cur].sum, cur),
-        note: `${fmt(totals[it.key][cur].count)} 筆`,
-        empty: totals[it.key][cur].count === 0,
-      }),
-      foot: it.cats.length > 1 ? it.cats.join('＋') : null,
+      amounts: amountLines(sums),
       active,
-      title: active ? '再按一次取消篩選' : `篩選「${it.label}」（可多選）`,
-      onClick: () => {
-        // 加入／移除這張卡的類別（於股市金額、於基金金額是整組）
-        state.filter.category = active
-          ? sel.filter((c) => !it.cats.includes(c))
-          : CATEGORIES.filter((c) => sel.includes(c) || it.cats.includes(c));
-        applyFilterChange();
-      },
+      title: [active ? '再按一次取消篩選' : `篩選「${it.label}」（可多選）`,
+        it.cats.length > 1 ? it.cats.join('＋') : null, counts.join('、')].filter(Boolean).join('\n'),
+      onClick: () => toggleCategories(it.cats, active),
     });
   };
-  $('#bank-cat-cards').replaceChildren(...CARD_ZONES.map((zone) =>
-    el('section', { class: 'cat-zone', style: { '--n': String(zone.items.length) }, 'aria-label': zone.label },
-      el('div', { class: 'panel-head' }, el('span', { class: 'panel-title', text: zone.label })),
-      el('div', { class: 'zone-cards' }, ...zone.items.map((key) => card(CARD_ITEMS.find((it) => it.key === key)))))), ...tagZone());
+  $('#bank-cat-cards').replaceChildren(infoSection({
+    title: '收支統計', note: '依查詢條件', tip: '符合查詢條件的紀錄加總',
+    groups: CARD_ZONES.map((zone) => ({ label: zone.label, cards: zone.items.map((key) => card(CARD_ITEMS.find((it) => it.key === key))) })),
+  }), ...tagZone());
 
   renderTable();
 }
@@ -388,21 +375,19 @@ function tagZone() {
   const cards = TAGS.map((t) => {
     const id = String(t.id);
     const sums = totals.get(t.id);
-    const count = CURRENCIES.reduce((n, cur) => n + sums[cur].count, 0);
     const active = state.filter.tag.includes(id);
-    const card = el('button', {
-      type: 'button', class: 'card tag-card' + (active ? ' active' : '') + (count ? '' : ' empty'), 'aria-pressed': String(active),
-      title: `${active ? '再按一次取消篩選' : `篩選「${t.name}」（可多選）`}\n${fmt(count)} 筆`,
-    }, el('span', { class: 'card-label', text: t.name }), el('span', { class: 'tag-sum' }, ...inlineByCurrency(sums)));
-    card.addEventListener('click', () => {
-      state.filter.tag = active ? state.filter.tag.filter((x) => x !== id) : [...state.filter.tag, id];
-      applyFilterChange();
+    return infoCard({
+      label: t.name,
+      amounts: amountLines(sums),
+      active,
+      title: `${active ? '再按一次取消篩選' : `篩選「${t.name}」（可多選）`}\n${fmt(CURRENCIES.reduce((n, cur) => n + sums[cur].count, 0))} 筆`,
+      onClick: () => {
+        state.filter.tag = active ? state.filter.tag.filter((x) => x !== id) : [...state.filter.tag, id];
+        applyFilterChange();
+      },
     });
-    return card;
   });
-  return [el('section', { class: 'cat-zone tag-zone', 'aria-label': '標籤' },
-    el('div', { class: 'panel-head' }, el('span', { class: 'panel-title', text: '標籤' })),
-    el('div', { class: 'tag-cards' }, ...cards))];
+  return [infoSection({ title: '標籤', note: '依查詢條件', tip: '一筆紀錄可以有好幾個標籤，各標籤不能相加', groups: [{ cards }] })];
 }
 
 function renderTable() {

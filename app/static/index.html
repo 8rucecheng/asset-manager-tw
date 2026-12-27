@@ -10,12 +10,13 @@
 </head>
 <body>
  <div class="app">
-  <aside class="sidebar">
+  <!-- 頂部主選單（固定在最上方）；四個頁面共用「主欄 .page-main＋右側資訊欄 .info-panel」的版面（style.css 的 app shell） -->
+  <header class="topbar"><div class="topbar-in">
     <div class="brand">
       <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" class="brand-bg"/><path d="M8 22l5-6 4 3 7-9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>帳務管理</span>
+      <span>資產管理工具</span>
     </div>
-    <nav class="tabs" role="tablist" aria-label="功能" aria-orientation="vertical">
+    <nav class="tabs" role="tablist" aria-label="主選單">
       <a href="#bank" role="tab" data-tab="bank">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8l7-4.5L17 8M4.5 8.5v6M8.2 8.5v6M11.8 8.5v6M15.5 8.5v6M3 16.5h14"/></svg><span>金流紀錄</span>
       </a>
@@ -29,10 +30,10 @@
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h7.5M15 6h1.5M3.5 10h2.5M10 10h6.5M3.5 14h9"/><circle cx="13" cy="6" r="2"/><circle cx="8" cy="10" r="2"/><circle cx="14.5" cy="14" r="2"/></svg><span>設定</span>
       </a>
     </nav>
-    <button type="button" class="side-power" id="app-shutdown" title="關閉資產管理工具（停止在背景執行的程式）">
+    <button type="button" class="top-power" id="app-shutdown" title="關閉資產管理工具（停止在背景執行的程式）">
       <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v6.5M6.2 5.6a6 6 0 1 0 7.6 0"/></svg><span>關閉</span>
     </button>
-  </aside>
+  </div></header>
 
   <div class="content">
   <div id="fatal" class="fatal" hidden></div>
@@ -40,21 +41,11 @@
   <main>
     <!-- ============================== 金流紀錄（原「帳務管理」）：各銀行帳戶的金流紀錄管理 -->
     <section id="page-bank" class="page" role="tabpanel" hidden>
-      <div class="page-head">
-        <h1>金流紀錄</h1>
-      </div>
+      <h1 class="sr-only">金流紀錄</h1>
 
-      <!-- 固定資訊卡片（不受查詢條件影響）：各銀行帳戶餘額（全部紀錄）＋借貸（借入、借出）。
-           銀行帳戶的新增、編輯、刪除統一在「設定」頁的「銀行帳戶種類管理」 -->
-      <div class="block-head">
-        <h2>各銀行帳戶餘額與借貸</h2>
-      </div>
-      <div class="balance-groups" id="bank-balances"></div>
-
-      <!-- 動態資訊卡片、查詢功能、查詢結果統計：往下捲動時固定在頁面上方 -->
+      <div class="page-main">
+      <!-- 查詢功能、查詢結果統計：往下捲動時固定在主選單下方 -->
       <div class="sticky-tools" id="bank-sticky" data-section="results">
-      <div class="cat-zones" id="bank-cat-cards"></div>
-
       <!-- 查詢條件區塊（整列）＋下方一列：左邊查詢結果統計、右邊「新增紀錄」（style.css 的 .result-bar） -->
       <div class="bank-tools">
       <form class="filter-bar" id="bank-filter" autocomplete="off">
@@ -118,20 +109,25 @@
         </div>
         <div class="pager" id="bank-pager"></div>
       </div>
+      </div>
+
+      <!-- 右側資訊欄（js/bank.js）：要增加資訊時加在這裡，欄位自己捲動，不影響左邊的列表。
+           bank-balances：固定資訊卡片（不受查詢條件影響）——各銀行帳戶餘額、借貸；
+           bank-cat-cards：動態資訊卡片（跟著查詢條件）——收支統計、標籤 -->
+      <aside class="info-panel" aria-label="資訊卡片">
+        <div class="info-slot" id="bank-balances"></div>
+        <div class="info-slot" id="bank-cat-cards"></div>
+      </aside>
     </section>
 
     <!-- ============================== 投資管理（原「股票交易」重做）：投資標的的數量增減紀錄管理；
          功能同金流紀錄（查詢、新增、編輯、刪除），資訊卡片之後再做 -->
     <section id="page-invest" class="page" role="tabpanel" hidden>
-      <div class="page-head">
-        <h1>投資管理</h1>
-      </div>
+      <h1 class="sr-only">投資管理</h1>
 
-      <!-- 動態資訊卡片、查詢功能、查詢結果統計：往下捲動時固定在頁面上方 -->
+      <div class="page-main">
+      <!-- 查詢功能、查詢結果統計：往下捲動時固定在主選單下方 -->
       <div class="sticky-tools" id="invest-sticky">
-      <!-- 動態資訊卡片：股票（累積投資股票預備金、累積股票總損益、累積股票做多損益、累積股票做空損益）、
-           基金（累積基金總損益）；從最早累積到查詢條件的迄日（js/invest.js 的 renderInvestCards、js/calc.js 的 investCards） -->
-      <div class="cat-zones" id="invest-cards"></div>
       <div class="bank-tools">
       <form class="filter-bar" id="invest-filter" autocomplete="off">
       <!-- 第一列：範圍（全部紀錄／持倉明細）、類型、期間；第二列：投資增減類別、投資帳戶、投資標的、明細內容；
@@ -220,15 +216,21 @@
         </div>
         <div class="pager" id="invest-pager"></div>
       </div>
+      </div>
+
+      <!-- 右側資訊欄：動態資訊卡片——股票（累積投資股票預備金、累積股票總損益、累積股票做多損益、累積股票做空損益）、
+           基金（累積基金總損益）；從最早累積到查詢條件的迄日（js/invest.js 的 renderInvestCards、js/calc.js 的 investCards） -->
+      <aside class="info-panel" aria-label="資訊卡片">
+        <div class="info-slot" id="invest-cards"></div>
+      </aside>
     </section>
 
     <!-- ============================== 資產儀表板 -->
     <section id="page-dashboard" class="page" role="tabpanel" hidden>
-      <div class="page-head">
-        <h1>資產儀表板</h1>
-      </div>
+      <h1 class="sr-only">資產儀表板</h1>
 
-      <!-- 查詢條件（折線圖類型、法幣單位、期間、核選項目）：往下捲動時固定在頁面上方 -->
+      <div class="page-main">
+      <!-- 查詢條件（折線圖類型、法幣單位、期間）：往下捲動時固定在主選單下方 -->
       <div class="sticky-tools" id="dash-sticky">
       <div class="filter-bar dash-filter">
         <label class="field"><span>折線圖類型</span>
@@ -252,33 +254,9 @@
         </div>
       </div>
 
-      <div class="check-panel">
-        <!-- 核選項目（折線項目）：三組上下各一列，組名在左；每個項目後面的「主／副」切換畫在主座標軸（左）或副座標軸（右） -->
-        <div class="check-group">
-          <div class="check-group-head" title="同金流紀錄的動態資訊卡片：每期加總">
-            <span class="group-title">金流紀錄</span>
-            <span class="group-note">各期加總</span>
-          </div>
-          <div class="check-chips" id="dash-checks-flow"></div>
-        </div>
-        <div class="check-group" id="dash-group-bank" hidden>
-          <div class="check-group-head" title="同金流紀錄的固定資訊卡片：每個銀行帳戶到每期期末的餘額（只列所選法幣單位的帳戶）">
-            <span class="group-title">金流紀錄</span>
-            <span class="group-note">各銀行帳戶累積餘額</span>
-          </div>
-          <div class="check-chips" id="dash-checks-bank"></div>
-        </div>
-        <div class="check-group">
-          <div class="check-group-head" title="同投資管理的動態資訊卡片：每期期末的累積值">
-            <span class="group-title">投資管理</span>
-            <span class="group-note">各期期末累積</span>
-          </div>
-          <div class="check-chips" id="dash-checks-invest"></div>
-        </div>
-      </div>
       </div>
 
-      <div class="dash-empty" id="dash-empty" hidden>請在上方核選要顯示的項目。</div>
+      <div class="dash-empty" id="dash-empty" hidden>請先核選要顯示的折線項目。</div>
 
       <!-- 一張折線圖：主座標軸（左）＋副座標軸（右，虛線；js/linechart.js） -->
       <article class="chart-card" id="chart-main-card">
@@ -288,14 +266,29 @@
         </header>
         <div id="chart-main"></div>
       </article>
+      </div>
+
+      <!-- 右側資訊欄：折線項目（核選要畫的線），分三組；每個項目後面的「主／副」切換畫在主座標軸（左）或副座標軸（右） -->
+      <aside class="info-panel check-panel" aria-label="折線項目">
+        <section class="info-section">
+          <header class="info-head" title="同金流紀錄的動態資訊卡片：每期加總"><h2>金流紀錄</h2><span class="info-note">各期加總</span></header>
+          <div class="check-list" id="dash-checks-flow"></div>
+        </section>
+        <section class="info-section" id="dash-group-bank" hidden>
+          <header class="info-head" title="同金流紀錄的固定資訊卡片：每個銀行帳戶到每期期末的餘額（只列所選法幣單位的帳戶）"><h2>帳戶餘額</h2><span class="info-note">各期期末</span></header>
+          <div class="check-list" id="dash-checks-bank"></div>
+        </section>
+        <section class="info-section">
+          <header class="info-head" title="同投資管理的動態資訊卡片：每期期末的累積值"><h2>投資管理</h2><span class="info-note">各期期末累積</span></header>
+          <div class="check-list" id="dash-checks-invest"></div>
+        </section>
+      </aside>
     </section>
 
     <!-- ============================== 設定：「金流」頁籤（銀行帳戶種類、收支大項類別、收支類別、幣別）、
          「投資」頁籤（投資帳戶種類、投資增減大項類別、投資增減類別、投資標的）、「備份」頁籤（匯出備份、匯入）（js/settings.js、js/backup.js） -->
     <section id="page-settings" class="page" role="tabpanel" hidden>
-      <div class="page-head">
-        <h1>設定</h1>
-      </div>
+      <h1 class="sr-only">設定</h1>
       <!-- 三個頁籤：網址 #settings/flow、#settings/invest、#settings/backup；#settings/banks 等區塊網址會切到所在頁籤再捲過去 -->
       <div class="set-tabs" role="tablist" aria-label="設定分區">
         <a href="#settings/flow" role="tab" id="set-tab-flow" data-zone="flow" aria-controls="set-zone-flow" aria-selected="true">
@@ -312,16 +305,8 @@
         </a>
       </div>
 
+      <div class="page-main">
       <section class="set-zone" id="set-zone-flow" data-zone="flow" role="tabpanel" aria-labelledby="set-tab-flow">
-        <nav class="set-jump" aria-label="跳到金流的管理區塊">
-          <span>跳到</span>
-          <a href="#settings/banks">銀行帳戶種類管理</a>
-          <a href="#settings/major-flow">收支大項類別</a>
-          <a href="#settings/categories">收支類別管理</a>
-          <a href="#settings/tags">標籤管理</a>
-          <a href="#settings/currencies">幣別管理</a>
-        </nav>
-
         <section class="set-panel" id="set-banks" data-section="banks" aria-labelledby="set-banks-title">
           <header class="set-head">
             <h2 id="set-banks-title">銀行帳戶種類管理</h2>
@@ -384,14 +369,6 @@
       </section>
 
       <section class="set-zone" id="set-zone-invest" data-zone="invest" role="tabpanel" aria-labelledby="set-tab-invest" hidden>
-        <nav class="set-jump" aria-label="跳到投資的管理區塊">
-          <span>跳到</span>
-          <a href="#settings/invest-accounts">投資帳戶種類管理</a>
-          <a href="#settings/major-invest">投資增減大項類別</a>
-          <a href="#settings/invest-categories">投資增減類別管理</a>
-          <a href="#settings/targets">投資標的管理</a>
-        </nav>
-
         <section class="set-panel" id="set-invest-accounts" data-section="invest-accounts" aria-labelledby="set-invest-accounts-title">
           <header class="set-head">
             <h2 id="set-invest-accounts-title">投資帳戶種類管理</h2>
@@ -511,6 +488,35 @@
           <div class="pager" id="chg-pager"></div>
         </section>
       </section>
+      </div>
+
+      <!-- 右側資訊欄：設定目錄，一次點到任何一個區塊（目前頁籤的那一組會標示；js/settings.js 的 showSettingsZone） -->
+      <aside class="info-panel set-index" aria-label="設定目錄">
+        <nav class="info-section" data-zone="flow" aria-label="金流">
+          <header class="info-head"><h2>金流</h2></header>
+          <a href="#settings/banks">銀行帳戶種類管理</a>
+          <a href="#settings/major-flow">收支大項類別</a>
+          <a href="#settings/categories">收支類別管理</a>
+          <a href="#settings/tags">標籤管理</a>
+          <a href="#settings/currencies">幣別管理</a>
+        </nav>
+        <nav class="info-section" data-zone="invest" aria-label="投資">
+          <header class="info-head"><h2>投資</h2></header>
+          <a href="#settings/invest-accounts">投資帳戶種類管理</a>
+          <a href="#settings/major-invest">投資增減大項類別</a>
+          <a href="#settings/invest-categories">投資增減類別管理</a>
+          <a href="#settings/targets">投資標的管理</a>
+        </nav>
+        <nav class="info-section" data-zone="backup" aria-label="備份">
+          <header class="info-head"><h2>備份</h2></header>
+          <a href="#settings/export">匯出備份</a>
+          <a href="#settings/import">匯入</a>
+        </nav>
+        <nav class="info-section" data-zone="changes" aria-label="異動紀錄">
+          <header class="info-head"><h2>異動紀錄</h2></header>
+          <a href="#settings/changes">改了什麼、復原</a>
+        </nav>
+      </aside>
     </section>
   </main>
   </div>

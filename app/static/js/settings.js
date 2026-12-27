@@ -110,6 +110,8 @@ export function showSettingsZone(section) {
     tab.tabIndex = on ? 0 : -1;
   }
   for (const zone of $$('#page-settings .set-zone')) zone.hidden = zone.dataset.zone !== currentZone;
+  // 右側的設定目錄：標示目前頁籤的那一組
+  for (const nav of $$('#page-settings .set-index [data-zone]')) nav.classList.toggle('current', nav.dataset.zone === currentZone);
   renderChanges(); // 顯示「異動紀錄」時才會查
 }
 

@@ -77,7 +77,7 @@ export function initDashboard() {
   });
 
   chart = new LineChart($('#chart-main'), { height: 380 });
-  pinOnScroll($('#dash-sticky')); // 查詢條件往下捲動時固定在上方
+  pinOnScroll($('#dash-sticky')); // 查詢條件往下捲動時固定在主選單下方
 }
 
 function commit() {
